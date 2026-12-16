@@ -1,0 +1,63 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Цветочная студия Лепесток. Готовые и индивидуальные букеты с доставкой по Санкт-Петербургу.">
+  <title>Лепесток — цветочная студия</title>
+  <link rel="stylesheet" href="/assets/fonts.css">
+  <link rel="stylesheet" href="/assets/store.css">
+  <script type="module" src="/assets/store.js"></script>
+</head>
+<body>
+  <a class="skip" href="#catalog">К каталогу</a>
+  <div class="top-strip"><div class="container top-inner"><span><i class="symbol" aria-hidden="true">location_on</i> Санкт-Петербург</span><button class="plain top-button" data-action="delivery">Доставка и оплата <span aria-hidden="true">↗</span></button></div></div>
+  <header class="site-header"><div class="container header-inner">
+    <a class="brand" href="#home" aria-label="Лепесток, главная"><span class="brand-icon"><i class="symbol" aria-hidden="true">local_florist</i></span><span>Лепесток<small>ЦВЕТОЧНАЯ СТУДИЯ</small></span></a>
+    <nav class="main-nav" aria-label="Основное меню"><a href="#catalog">Каталог</a><a href="#bouquet">Собрать букет</a><a href="#orders">Мои заказы</a><a href="#staff" id="staff-nav" hidden>Рабочий кабинет</a></nav>
+    <div class="header-actions">
+      <button class="icon-btn search-action" data-action="search" aria-label="Поиск"><i class="symbol" aria-hidden="true">search</i></button>
+      <button class="icon-btn" data-action="favorites" aria-label="Избранное"><i class="symbol" aria-hidden="true">favorite</i></button>
+      <button class="icon-btn" data-action="account" id="account-button" aria-label="Личный кабинет"><i class="symbol" aria-hidden="true">person</i></button>
+      <button class="icon-btn bag-button" data-action="cart" aria-label="Корзина"><i class="symbol" aria-hidden="true">shopping_bag</i><span id="cart-count" hidden>0</span></button>
+    </div>
+  </div></header>
+  <main id="main">
+    <div id="storefront" class="container">
+      <section class="hero" aria-labelledby="hero-title">
+        <div class="hero-copy">
+          <span class="eyebrow"><span></span> Цветы с доставкой</span>
+          <h1 id="hero-title">Цветы, которые<br><em>говорят за вас</em></h1>
+          <p>Выберите готовый букет или соберите свой. А мы бережно доставим его в нужный день.</p>
+          <div class="hero-actions"><a class="button primary" href="#catalog">Смотреть каталог <i class="symbol" aria-hidden="true">arrow_forward</i></a><a class="text-link" href="#bouquet">Собрать букет</a></div>
+        </div>
+        <div class="hero-picture"><img src="/assets/hero-bouquet.webp" width="1320" height="990" alt="Букет из роз, тюльпанов и ранункулюсов в светлой упаковке" fetchpriority="high"></div>
+      </section>
+      <div class="benefits" aria-label="Преимущества магазина">
+        <div><i class="symbol" aria-hidden="true">local_florist</i><span><strong>Собираем под заказ</strong><small>Из цветов в наличии</small></span></div>
+        <div><i class="symbol" aria-hidden="true">local_shipping</i><span><strong>Доставка к удобному времени</strong><small>По городу и области</small></span></div>
+        <div><i class="symbol" aria-hidden="true">favorite</i><span><strong>Открытка с вашим текстом</strong><small>Добавьте при оформлении</small></span></div>
+      </div>
+      <section id="catalog" class="catalog" aria-labelledby="catalog-title">
+        <div class="section-heading"><div><h2 id="catalog-title">Каталог цветов</h2><p>Букеты, цветы поштучно и дополнения к подарку</p></div><label class="sort-field"><span>Сортировка</span><select id="sort"><option value="popularity">Популярные</option><option value="newest">Сначала новые</option><option value="price_asc">Сначала дешевле</option><option value="price_desc">Сначала дороже</option></select></label></div>
+        <div class="catalog-tools"><div id="categories" class="tabs" aria-label="Категории"><button class="tab selected" data-action="category" data-id="">Все цветы</button></div><div class="catalog-search"><label class="search-box"><i class="symbol" aria-hidden="true">search</i><input id="search" type="search" placeholder="Поиск по каталогу" aria-label="Поиск по каталогу"></label><button class="button outline filters-toggle" data-action="filters" aria-expanded="false"><i class="symbol" aria-hidden="true">tune</i> Фильтры</button></div></div>
+        <form id="filters" class="filter-panel" hidden>
+          <label>Цена от, ₽<input type="number" name="min_price" min="0" step="0.01"></label>
+          <label>Цена до, ₽<input type="number" name="max_price" min="0" step="0.01"></label>
+          <label>Повод<input name="occasion" list="occasions" placeholder="Любой" maxlength="100"><datalist id="occasions"><option value="день рождения"><option value="годовщина"><option value="8 марта"></datalist></label>
+          <label>Цвет<input name="color" list="colors" placeholder="Любой" maxlength="100"><datalist id="colors"><option value="красный"><option value="белый"><option value="розовый"></datalist></label>
+          <label class="check"><input type="checkbox" name="available"> В наличии</label>
+          <button type="reset" class="text-link">Сбросить</button>
+        </form>
+        <div id="products" class="product-grid" aria-live="polite"><p class="muted">Загружаем каталог…</p></div>
+        <div id="catalog-pagination" class="pagination"></div>
+      </section>
+      <section class="builder-band"><div><h2>Букет по вашему вкусу</h2><p>Выберите цветы и упаковку, посмотрите стоимость и добавьте букет в корзину.</p></div><a href="#bouquet" class="button primary">Собрать свой букет <i class="symbol" aria-hidden="true">arrow_forward</i></a></section>
+    </div>
+    <div class="container page-view" id="page" hidden></div>
+  </main>
+  <footer class="site-footer"><div class="container footer-inner"><a class="brand" href="#home"><span class="brand-icon"><i class="symbol" aria-hidden="true">local_florist</i></span><span>Лепесток<small>ЦВЕТОЧНАЯ СТУДИЯ</small></span></a><div><a href="#catalog">Каталог</a><a href="#orders">Мои заказы</a><button class="plain" data-action="delivery">Доставка и оплата</button></div><span>Санкт-Петербург</span></div></footer>
+  <dialog id="modal" aria-labelledby="modal-title"><div class="modal-head"><h2 id="modal-title"></h2><button class="icon-btn" data-action="close" aria-label="Закрыть"><i class="symbol" aria-hidden="true">close</i></button></div><div id="modal-body"></div></dialog>
+  <div id="notice" class="notice" role="status" hidden></div>
+</body>
+</html>

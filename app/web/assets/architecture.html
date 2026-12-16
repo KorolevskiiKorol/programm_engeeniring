@@ -1,0 +1,275 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Учебный разбор архитектуры магазина Лепесток. Фронтенд, FastAPI, PostgreSQL, Nginx и CGI.">
+  <title>Как работает «Лепесток» · Разбор ЛР3</title>
+  <style>
+    :root{color-scheme:light;--bg:#f4f6fb;--paper:#fff;--ink:#17243c;--muted:#465771;--line:#dce4ef;--accent:#185fb4;--accent-dark:#104582;--tint:#edf5ff;--nav:#101e37;--mono:ui-monospace,"Cascadia Code","Liberation Mono",monospace;--sans:system-ui,-apple-system,"Segoe UI",sans-serif;scroll-padding-top:20px}
+    *,*::before,*::after{box-sizing:border-box}body{margin:0;color:var(--ink);background:var(--bg);font:16px/1.65 var(--sans)}a{color:var(--accent-dark);text-underline-offset:.2em}a:hover{text-decoration-thickness:2px}button{font:inherit;cursor:pointer}a:focus-visible,button:focus-visible,summary:focus-visible,pre:focus-visible{outline:2px solid #4285db;outline-offset:3px}h1,h2,h3,p{margin:0}h1{font-size:clamp(2.2rem,4.7vw,4.35rem);letter-spacing:-.055em;line-height:1.04;font-weight:760}h2{font-size:clamp(1.55rem,3vw,2.25rem);line-height:1.17;letter-spacing:-.038em}h3{font-size:1.12rem;line-height:1.35;letter-spacing:-.016em}p{max-width:79ch}ol,ul{padding-left:1.42rem;margin:.5rem 0}li+li{margin-top:.35rem}code,kbd,samp{font: .89em/1.5 var(--mono)}code,kbd{background:#edf1f8;padding:.12em .3em;border-radius:4px;overflow-wrap:anywhere}pre{margin:0;background:#111e35;color:#e3efff;padding:14px 16px;overflow:auto;line-height:1.55;font: .86rem/1.55 var(--mono);tab-size:2}pre code{font:inherit;color:inherit;background:transparent;padding:0;word-break:normal;overflow-wrap:normal}summary{cursor:pointer;font-weight:700}summary::marker{color:var(--accent)}
+    .skip{position:absolute;top:-100px;left:1rem;background:#fff;z-index:5;padding:.5rem .8rem}.skip:focus{top:12px}.wrap{width:min(1200px,calc(100% - 64px));margin-inline:auto}.hero{background:radial-gradient(ellipse at 92% 10%,#233e7b 0,transparent 56%),var(--nav);color:#fff;padding:26px 0 42px}.hero-bar{display:flex;justify-content:space-between;align-items:center;gap:12px;padding-bottom:26px}.eyebrow{font-size:.77rem;letter-spacing:.13em;text-transform:uppercase;font-weight:750;color:#c5d8fb}.hero-bar a{font-size:.85rem;color:#deecff;font-weight:600}.hero p{margin-top:15px;max-width:670px;color:#d9e7fa;font-size:clamp(1rem,2vw,1.14rem)}.hero .lead-action{display:inline-flex;margin-top:20px;padding:8px 14px;border:1px solid #8aabde;border-radius:7px;color:#f1f7ff;text-decoration:none;font-weight:650;font-size:.9rem}.hero .lead-action:hover{background:#274274}
+    .layout{display:grid;grid-template-columns:198px minmax(0,1fr);gap:30px;padding:30px 0 45px;align-items:start}.toc{position:sticky;top:20px;background:var(--paper);border:1px solid var(--line);border-radius:11px;padding:14px 12px}.toc strong{display:block;padding:0 7px 6px;font-size:.85rem}.toc a{display:block;padding:4px 7px;color:var(--muted);text-decoration:none;font-size:.87rem;border-radius:5px}.toc a:hover{color:var(--accent-dark);background:var(--tint)}main{display:grid;gap:18px;min-width:0}.section{border:1px solid var(--line);border-radius:13px;background:var(--paper);padding:clamp(17px,3vw,30px);display:grid;gap:15px;min-width:0}.intro{color:var(--muted)}.columns{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:13px}.mini{padding:14px;border:1px solid var(--line);border-radius:8px;background:#fafcff;display:grid;gap:7px;align-content:start}.callout{border-left:4px solid #4289dc;border-radius:5px;background:var(--tint);padding:12px 15px;display:grid;gap:4px}.callout strong{font-size:1rem}.source-note{font-size:.86rem;color:var(--muted)}.source-note a{font-weight:550}.small{font-size:.92rem;color:var(--muted)}
+    .flow{display:grid;grid-template-columns:minmax(0,1fr) 22px minmax(0,1fr) 22px minmax(0,1.1fr) 22px minmax(0,1.04fr);gap:5px;align-items:stretch;margin:.45rem 0}.node{border:1px solid #bed3ea;border-radius:8px;padding:10px;background:#f2f7ff;display:grid;gap:2px;align-content:start;text-align:center;min-width:0}.node strong{line-height:1.28}.node code{font-size:.75rem;line-height:1.35;background:none;color:#275484;padding:0}.node small{font-size:.77rem;color:var(--muted);line-height:1.3}.arrow{align-self:center;text-align:center;font-weight:800;color:#477dbb}.flow-caption{font-size:.88rem;color:var(--muted)}.diagram{margin:0}.choices{display:flex;flex-wrap:wrap;gap:7px}.choices button{padding:6px 10px;border:1px solid #c7d7ea;border-radius:6px;background:#fff;color:var(--accent-dark);font-weight:650;font-size:.86rem}.choices button[aria-pressed=true]{color:white;background:#1858a6;border-color:#1858a6}.traffic-panel{border:1px solid var(--line);border-radius:8px;padding:12px 14px;margin-top:8px;background:#fafcff}.traffic-panel ol{margin-bottom:0}.route-mark{font-size:.85rem;display:block;margin-bottom:4px;color:#163f76;background:none;padding:0}.subsection{display:grid;gap:10px}.code-sample{border:1px solid #1e3453;border-radius:8px;overflow:hidden;min-width:0}.code-head{display:flex;justify-content:space-between;gap:10px;align-items:center;padding:6px 10px 6px 14px;background:#1f3150;color:#ebf4ff;font-size:.79rem;min-height:36px}.code-head button{color:#eaf3ff;background:#293f62;border:1px solid #647c9c;border-radius:4px;padding:3px 7px;font-size:.73rem;line-height:1.4;flex:none}.code-head button:hover{background:#355079}.table-wrap{overflow:auto}table{width:100%;border-collapse:collapse;font-size:.91rem;text-align:left}th,td{border-bottom:1px solid var(--line);padding:.5rem .6rem;vertical-align:top}th{background:#f1f5fb;color:var(--ink);font-weight:700}td:first-child{min-width:120px}.steps{padding-left:1.5rem;margin:.05rem 0}.steps li{padding-left:.2rem}.steps li+li{margin-top:.65rem}.answer{border-bottom:1px solid var(--line);padding:8px 0}.answer p{margin:7px 0 3px;color:var(--muted)}.flashcards{display:grid;gap:4px}.statement{font-size:1.02rem}.links{display:flex;gap:8px 18px;flex-wrap:wrap}.links a{font-weight:600}.foot{padding:0 0 25px;color:var(--muted);font-size:.82rem}[hidden]{display:none!important}
+    @media(max-width:850px){.wrap{width:calc(100% - 32px)}.layout{grid-template-columns:1fr;gap:14px;padding-top:16px}.toc{position:static;display:flex;gap:4px;flex-wrap:wrap;align-items:center}.toc strong{padding:4px 7px}.toc a{display:inline-block}.hero{padding-bottom:29px}}
+    @media(max-width:560px){body{font-size:15px}.hero-bar{padding-bottom:20px}.columns{grid-template-columns:1fr}.flow{grid-template-columns:1fr;gap:2px}.node{text-align:left;padding:8px 12px}.arrow{transform:rotate(90deg);height:22px}}
+    @media print{body{background:#fff;font-size:10pt}.wrap{width:100%}.layout{display:block;padding-top:12px}.toc,.lead-action,.hero-bar a,.choices,.code-head button,.foot,.skip{display:none!important}.hero{background:white;color:black;padding:0}.hero p,.eyebrow{color:black}.section{margin-bottom:12px;padding:12px}.section h2,.subsection h3{break-after:avoid}.mini,.callout,.diagram,.code-sample{break-inside:avoid}.traffic-panel[hidden]{display:block!important}pre,.code-head{background:#f1f4f8;color:#18263f}pre{white-space:pre-wrap}a{color:#174c89}.answer{padding:3px 0}}
+  </style>
+</head>
+<body>
+  <a class="skip" href="#content">Перейти к разбору</a>
+  <header class="hero" id="top">
+    <div class="wrap">
+      <div class="hero-bar"><span class="eyebrow">ЛР3 · Интернет-магазин цветов</span><a href="http://127.0.0.1:8013/">Витрина «Лепесток» ↗</a></div>
+      <h1>Как работает «Лепесток»</h1>
+      <p>Путь запроса от страницы магазина до PostgreSQL. На примерах каталога и оформления заказа разберём, где работает JavaScript, что делает FastAPI и зачем между ними стоит Nginx.</p>
+      <a class="lead-action" href="#scheme">Посмотреть схему ↓</a>
+    </div>
+  </header>
+  <div class="wrap layout">
+    <nav class="toc" aria-label="Содержание">
+      <strong>Содержание</strong>
+      <a href="#scheme">Общая схема</a>
+      <a href="#frontend">Фронтенд и API</a>
+      <a href="#database">PostgreSQL</a>
+      <a href="#checkout">Оформление заказа</a>
+      <a href="#nginx">Nginx</a>
+      <a href="#cgi">CGI и ASGI</a>
+      <a href="#practice">Проверка руками</a>
+      <a href="#defense">Вопросы к защите</a>
+      <a href="#files">Файлы и источники</a>
+    </nav>
+    <main id="content">
+      <section class="section" id="scheme" aria-labelledby="scheme-title">
+        <h2 id="scheme-title">Общая схема</h2>
+        <p>Браузер открывает один внешний адрес. Nginx пересылает запрос в приложение. FastAPI выполняет нужный обработчик, а PostgreSQL хранит изменяемые данные магазина.</p>
+        <figure class="diagram">
+          <div class="flow" role="group" aria-label="Цепочка запроса от браузера к PostgreSQL">
+            <div class="node"><strong>Браузер</strong><code>127.0.0.1:8013</code><small>HTML, CSS, JavaScript</small></div><span class="arrow" aria-hidden="true">⇄</span>
+            <div class="node"><strong>Nginx</strong><code>nginx:80</code><small>HTTP-прокси</small></div><span class="arrow" aria-hidden="true">⇄</span>
+            <div class="node"><strong>Uvicorn + FastAPI</strong><code>api:8000</code><small>Приложение и Psycopg</small></div><span class="arrow" aria-hidden="true">⇄</span>
+            <div class="node"><strong>PostgreSQL</strong><code>db:5432</code><small>Запросы SQL и данные</small></div>
+          </div>
+          <figcaption class="flow-caption">Ответ идёт в обратную сторону. Имена <code>nginx</code>, <code>api</code> и <code>db</code> видны в сети Docker Compose. В браузере используется адрес компьютера и опубликованный порт.</figcaption>
+        </figure>
+        <div>
+          <div class="choices" role="group" aria-label="Выбрать пример запроса">
+            <button type="button" data-scenario="page" aria-pressed="false" aria-controls="traffic-page">Открыть витрину</button>
+            <button type="button" data-scenario="read" aria-pressed="true" aria-controls="traffic-read">Загрузить каталог</button>
+            <button type="button" data-scenario="write" aria-pressed="false" aria-controls="traffic-write">Оформить заказ</button>
+          </div>
+          <div class="traffic-panel" id="traffic-page" data-panel="page"><code class="route-mark">GET /</code><ol><li>Nginx передаёт запрос Uvicorn, а FastAPI возвращает <code>app/web/index.html</code>.</li><li>Затем браузер отдельно запрашивает CSS, JavaScript, шрифты и фото.</li><li>Для выдачи самого HTML обработчику SQL-запрос не нужен.</li></ol></div>
+          <div class="traffic-panel" id="traffic-read" data-panel="read"><code class="route-mark">GET /api/catalog/products?sort=price_asc</code><ol><li>JavaScript отправляет GET через <code>fetch()</code>. Nginx сохраняет путь и параметры запроса.</li><li>FastAPI читает товары, рецепты и остатки из PostgreSQL. Приложение возвращает JSON.</li><li>Браузер превращает данные в карточки и показывает их в каталоге.</li></ol></div>
+          <div class="traffic-panel" id="traffic-write" data-panel="write"><code class="route-mark">POST /api/checkout</code><ol><li>Браузер отправляет JSON формы и <code>Idempotency-Key</code>.</li><li>FastAPI проверяет данные и владельца корзины. PostgreSQL сохраняет заказ и резерв одной транзакцией.</li><li>Браузер получает <code>201 Created</code> и открывает страницу нового заказа.</li></ol></div>
+        </div>
+      </section>
+
+      <section class="section" id="frontend" aria-labelledby="frontend-title">
+        <h2 id="frontend-title">Как фронтенд подключён к бэкенду</h2>
+        <p><strong>Фронтенд работает в браузере.</strong> HTML задаёт структуру страницы, CSS отвечает за внешний вид, а JavaScript обрабатывает действия пользователя и обновляет DOM. Основной файл интерфейса — <code>app/web/index.html</code>. Приложение отдаёт его по <code>GET /</code>, а файлы фронтенда — из <code>/assets/</code>.</p>
+        <div class="columns">
+          <div class="mini"><h3>Один адрес для HTML и API</h3><p>Вызов <code>fetch('/api/catalog/products')</code> начинается с <code>/</code>. Браузер дополняет путь схемой, хостом и портом текущей страницы. Получается <code>http://127.0.0.1:8013/api/catalog/products</code>. Такой запрос идёт в тот же origin. При отдельном сервере фронтенда на другом порту вступают в силу настройки CORS.</p></div>
+          <div class="mini"><h3>Данные по HTTP, обновление в браузере</h3><p>FastAPI возвращает JSON со свойством <code>items</code>. Файл <code>store.js</code> создаёт карточки и заменяет содержимое блока каталога. Переход на <code>#orders</code> обрабатывает JavaScript. Фрагмент после <code>#</code> остаётся на стороне браузера.</p></div>
+        </div>
+        <div class="code-sample"><div class="code-head"><span>JavaScript · упрощённый запрос без интерфейса</span></div><pre tabindex="0"><code>const response = await fetch('/api/catalog/products?sort=price_asc');
+if (!response.ok) throw new Error(`HTTP ${response.status}`);
+const { items, total } = await response.json();
+console.log(total, items.map(product =&gt; product.name));</code></pre></div>
+        <div class="table-wrap"><table><thead><tr><th scope="col">Действие</th><th scope="col">Запрос фронтенда</th><th scope="col">Ответ API</th></tr></thead><tbody>
+          <tr><td>Показать карточки</td><td><code>GET /api/catalog/products</code></td><td>Товары, цены, фотографии, наличие</td></tr>
+          <tr><td>Добавить букет</td><td><code>POST /api/cart/items?increment=true</code></td><td>Обновлённая корзина и сумма</td></tr>
+          <tr><td>Рассчитать оформление</td><td><code>POST /api/checkout/quote</code></td><td>Проверка корзины, доставка, итог</td></tr>
+          <tr><td>Открыть историю заказа</td><td><code>GET /api/orders/{order_id}</code></td><td>Состав, статус и события</td></tr>
+        </tbody></table></div>
+        <p><strong>Откуда сервер знает пользователя.</strong> При входе <code>POST /api/auth/token</code> выдаёт JWT. Обёртка <code>api()</code> в <code>core.js</code> добавляет его в <code>Authorization: Bearer …</code>. Для гостя API создаёт корзину и выдаёт <code>X-Cart-Token</code>. На сервере проверяются токен, роль и принадлежность заказа. Браузер передаёт своё действие и данные формы по HTTP. Учетные данные PostgreSQL заданы серверным контейнерам.</p>
+        <p class="source-note">Справка по раздаче файлов. <a href="https://fastapi.tiangolo.com/tutorial/static-files/">FastAPI Static Files</a></p>
+      </section>
+
+      <section class="section" id="database" aria-labelledby="database-title">
+        <h2 id="database-title">Как подключена PostgreSQL</h2>
+        <p>PostgreSQL работает в контейнере <code>db</code> и принимает соединения на внутреннем порту <code>5432</code>. Контейнер <code>api</code> обращается к нему по имени сервиса Docker. Драйвер <strong>Psycopg</strong> отправляет SQL в PostgreSQL и получает строки результатов. Порт БД остаётся внутри сети Compose.</p>
+        <div class="code-sample"><div class="code-head"><span>compose.yaml · настройки сервиса api</span></div><pre tabindex="0"><code>environment:
+  PGHOST: db
+  PGDATABASE: flowers
+  PGUSER: flower_api
+  PGPASSWORD: ${DB_APP_PASSWORD:-local-api-pass}</code></pre></div>
+        <p class="small">Когда <code>DATABASE_URL</code> пуст, Psycopg использует стандартные переменные <code>PG*</code>. Порт при этом берётся по умолчанию. Значение <code>localhost</code> внутри контейнера <code>api</code> указывало бы на сам контейнер <code>api</code>.</p>
+        <div class="columns">
+          <div class="mini"><h3>Роль <code>flower_dba</code></h3><p>Применяет миграции и управляет структурой БД. Сервис <code>migrate</code> запускает <code>app/migrate.py</code>, а тот выполняет ещё не применённые SQL-файлы из <code>db/migrations</code>. Список выполненных миграций хранится в <code>schema_migrations</code>.</p></div>
+          <div class="mini"><h3>Роль <code>flower_api</code></h3><p>Учетная запись FastAPI в базе. Её создаёт <code>db/init/01-roles.sh</code> при инициализации нового тома. Миграции выдают ей права на рабочие таблицы. Например, роль может добавлять записи аудита, а изменять старые записи и создавать таблицы прав у неё нет.</p></div>
+        </div>
+        <h3>Что происходит при запросе</h3>
+        <ol class="steps">
+          <li>При запуске <code>app/main.py</code> открывает пул соединений и сохраняет его в <code>app.state.pool</code>. В <code>app/db.py</code> задан размер от одного до двенадцати соединений для экземпляра приложения.</li>
+          <li>Зависимость <code>get_db</code> берёт соединение из пула. Аннотация <code>conn: DB</code> сообщает FastAPI, что это соединение нужно передать обработчику.</li>
+          <li>Обработчик выполняет SQL. Данные пользователя передаются позиционными параметрами отдельно от текста запроса, как в примере.</li>
+          <li>При нормальном выходе контекст фиксирует открытые изменения. При исключении выполняется откат. Затем соединение возвращается в пул для следующих запросов.</li>
+        </ol>
+        <div class="code-sample"><div class="code-head"><span>app/db.py · зависимость и пример параметризованного SQL</span></div><pre tabindex="0"><code>def get_db(request: Request):
+    with request.app.state.pool.connection() as conn:
+        yield conn
+
+DB = Annotated[psycopg.Connection, Depends(get_db, scope="function")]
+
+# Пример использования выданного соединения
+row = conn.execute(
+    "SELECT id, name, price FROM products WHERE id=%s",
+    (product_id,),
+).fetchone()</code></pre></div>
+        <div class="callout"><strong>Что хранится между запусками</strong><p>Том <code>pgdata</code> содержит данные PostgreSQL. Остановка Compose и пересоздание контейнера оставляют том на месте. При первом запуске база проходит инициализацию, затем миграции, затем стартует FastAPI, а после проверки его готовности начинает принимать запросы Nginx.</p></div>
+        <p class="source-note">Документация по сети и соединениям. <a href="https://docs.docker.com/compose/how-tos/networking/">Docker Compose Networking</a> · <a href="https://www.psycopg.org/psycopg3/docs/advanced/pool.html">Psycopg Connection Pools</a></p>
+      </section>
+
+      <section class="section" id="checkout" aria-labelledby="checkout-title">
+        <h2 id="checkout-title">Что происходит при покупке</h2>
+        <p class="intro">Корзина, предварительный расчёт, резервирование и оплата идут отдельными запросами. Это видно во вкладке Network и в Swagger.</p>
+        <ol class="steps">
+          <li><strong>Кнопка «Рассчитать и проверить».</strong> Файл <code>orders.js</code> собирает данные формы, превращает их в JSON и вызывает <code>POST /api/checkout/quote</code>. API проверяет корзину и интервал, рассчитывает цену и доставку. На этом шаге пользователь только получает расчёт.</li>
+          <li><strong>Кнопка «Подтвердить заказ».</strong> Фронтенд отправляет <code>POST /api/checkout</code> с итогом <code>expected_total</code> и заголовком <code>Idempotency-Key</code>. Обработчик в <code>app/routes/orders.py</code> проверяет форму и владельца корзины. Код в <code>app/orders.py</code> повторно проверяет сумму, доступные партии и вместимость интервала.</li>
+          <li><strong>Одна транзакция.</strong> Появляются строки в <code>orders</code> и <code>order_items</code>, сохраняются цены и состав, партии резервируются в <code>reservations</code>, место в интервале учитывается по заказу. Транзакционная блокировка сериализует операции бронирования, чтобы два покупателя не заняли последнее место одновременно. Если весь заказ оформить нельзя, изменения откатываются.</li>
+          <li><strong>Ответ <code>201 Created</code>.</strong> API возвращает идентификатор, сумму, статус и срок резерва. При повторе запроса с тем же ключом и телом в той же корзине сервер находит существующий заказ. Повтор ключа с изменённым телом даёт конфликт.</li>
+          <li><strong>Оплата отдельным действием.</strong> <code>POST /api/orders/{id}/payment</code> создаёт платёж. В учебной версии администратор отправляет тестовое событие из своего кабинета. Успешное событие переводит заказ в <code>paid</code>. Для неоплаченного заказа по истечении времени фоновая задача освобождает резерв. После оплаты сотрудники управляют подтверждением, сборкой и доставкой.</li>
+        </ol>
+        <div class="columns">
+          <div class="mini"><h3>Зачем хранить снимок заказа</h3><p>Цена и состав в позиции заказа фиксируются при оформлении. Если администратор завтра изменит карточку товара, уже оформленный заказ сохранит свою цену и исходный состав.</p></div>
+          <div class="mini"><h3>Зачем повторная проверка</h3><p>Между расчётом и подтверждением остаток, тариф или свободный интервал могут измениться. Сервер проверяет данные в момент записи и при конфликте отвечает <code>409</code>.</p></div>
+        </div>
+      </section>
+
+      <section class="section" id="nginx" aria-labelledby="nginx-title">
+        <h2 id="nginx-title">Зачем здесь Nginx и как он работает</h2>
+        <p>Nginx выступает <strong>обратным прокси</strong>. Браузер отправляет запрос Nginx как входному веб-серверу. По конфигурации Nginx открывает или переиспользует HTTP-соединение с Uvicorn, передаёт запрос и возвращает браузеру полученный ответ.</p>
+        <div class="code-sample"><div class="code-head"><span>deploy/nginx/default.conf · сокращённый фрагмент</span></div><pre tabindex="0"><code>upstream flower_api {
+    zone flower_api 64k;
+    resolver 127.0.0.11 valid=5s ipv6=off;
+    server api:8000 resolve;
+    keepalive 16;
+}
+
+server {
+    listen 80;
+    location / {
+        proxy_pass http://flower_api;
+        proxy_http_version 1.1;
+        proxy_set_header Host $http_host;
+    }
+}</code></pre></div>
+        <ul>
+          <li><strong>Одна точка входа.</strong> Compose сопоставляет <code>127.0.0.1:8013</code> на компьютере с портом <code>80</code> Nginx в контейнере. В текущей учебной конфигурации используется локальный HTTP.</li>
+          <li><strong>Маршрут к приложению.</strong> <code>proxy_pass</code> передаёт путь и параметры на внутренний <code>api:8000</code>. Поэтому запросы к <code>/</code>, <code>/assets/</code>, <code>/docs</code> и <code>/api/</code> идут через один адрес. В этой конфигурации сами файлы отдаёт FastAPI.</li>
+          <li><strong>Служебные детали.</strong> Docker DNS по <code>127.0.0.11</code> даёт адрес сервиса <code>api</code>. Nginx может обновлять разрешённый адрес по имени, если контейнер получил новый IP. Полная конфигурация передаёт <code>Host</code> и сведения о входном HTTP-соединении в заголовках и включает gzip для подходящих ответов.</li>
+        </ul>
+        <p>Uvicorn технически может принимать HTTP напрямую. Здесь Nginx вынесен на границу проекта, чтобы обслуживать один входной адрес, выполнять сжатие и отделять настройки доступа от логики магазина. При публикации сайта на прокси также можно настроить HTTPS.</p>
+        <div class="callout"><strong>Распределение работы</strong><p>Nginx отвечает за входящий HTTP-трафик. Uvicorn принимает внутреннее HTTP-соединение. FastAPI решает, какой обработчик вызвать, проверяет данные и применяет правила магазина.</p></div>
+        <p class="source-note">Директивы обратного прокси. <a href="https://nginx.org/en/docs/http/ngx_http_proxy_module.html">Nginx HTTP Proxy Module</a></p>
+      </section>
+
+      <section class="section" id="cgi" aria-labelledby="cgi-title">
+        <h2 id="cgi-title">Есть ли здесь CGI?</h2>
+        <p><strong>Нет. Текущая версия использует ASGI через Uvicorn.</strong> Методичка ЛР3 описывает для веб-разработчика CGI-сервис на C/C++. В проекте по выбранному стеку эту серверную роль выполняет FastAPI на Python. На защите это различие стоит назвать прямо.</p>
+        <div class="table-wrap"><table><thead><tr><th scope="col">Что сравниваем</th><th scope="col">Классический CGI</th><th scope="col">Текущий проект</th></tr></thead><tbody>
+          <tr><td>Кто запускает код</td><td>Веб-сервер обычно запускает отдельный CGI-процесс для запроса.</td><td>Uvicorn запускает Python-приложение <code>app.main:app</code> при старте контейнера. Оно остаётся запущенным между запросами.</td></tr>
+          <tr><td>Как поступает запрос</td><td>Служебные данные, например <code>REQUEST_METHOD</code> и <code>QUERY_STRING</code>, доступны через окружение. Тело запроса подаётся во входной поток.</td><td>От Nginx до Uvicorn идёт обычный HTTP. Внутри Python Uvicorn передаёт события приложению по ASGI.</td></tr>
+          <tr><td>Как возвращается ответ</td><td>CGI-программа пишет заголовки и тело в выходной поток.</td><td>FastAPI формирует ответ, Uvicorn отправляет его по HTTP, Nginx передаёт браузеру.</td></tr>
+        </tbody></table></div>
+        <p><strong>Как это видно в файлах.</strong> В <code>Dockerfile</code> запускается <code>uvicorn app.main:app --host 0.0.0.0 --port 8000</code>. В Nginx указан <code>proxy_pass http://flower_api</code>. Маршруты <code>/api/…</code> определены в Python. Сценариев CGI и настройки FastCGI в этой цепочке нет.</p>
+        <p class="source-note">Спецификации и сервер приложения. <a href="https://www.rfc-editor.org/rfc/rfc3875">RFC 3875: CGI</a> · <a href="https://asgi.readthedocs.io/en/latest/specs/main.html">Спецификация ASGI</a> · <a href="https://uvicorn.dev/">Uvicorn</a></p>
+      </section>
+
+      <section class="section" id="practice" aria-labelledby="practice-title">
+        <h2 id="practice-title">Как проверить это самому</h2>
+        <div class="links"><a href="http://127.0.0.1:8013/">Витрина ↗</a><a href="http://127.0.0.1:8013/docs">Swagger ↗</a><a href="http://127.0.0.1:8013/health">Проверка готовности ↗</a></div>
+        <ol class="steps">
+          <li>Открой витрину, затем инструменты разработчика и вкладку <strong>Network</strong>. Обнови страницу. Сначала увидишь HTML, затем ресурсы и <code>GET /api/catalog/products</code>. В ответе на запрос каталога открой <strong>Response</strong> и найди <code>items</code>.</li>
+          <li>Добавь товар в корзину, затем проверь запрос <code>POST /api/cart/items</code>. На вкладке <strong>Payload</strong> будут идентификатор и количество, а в <strong>Response</strong> — новая корзина. У гостя в <strong>Headers</strong> появится <code>X-Cart-Token</code>.</li>
+          <li>Открой Swagger и выполни <code>GET /api/catalog/products</code>. Swagger и витрина обращаются к тому же API. Формат маршрутов Swagger получает из <code>/openapi.json</code>.</li>
+          <li>Из корня проекта выполни команды ниже. Сравни строку запроса в журнале Nginx с журналом FastAPI. Последняя команда читает несколько товаров прямо из PostgreSQL для сравнения с JSON.</li>
+        </ol>
+        <div class="code-sample"><div class="code-head"><span>Терминал · диагностика без изменения данных</span></div><pre tabindex="0"><code>docker compose ps
+curl -i http://127.0.0.1:8013/health
+curl -fsS 'http://127.0.0.1:8013/api/catalog/products?limit=1'
+docker compose exec -T nginx nginx -t
+docker compose logs --tail=20 nginx api
+docker compose exec -T db psql -U flower_dba -d flowers \
+  -c 'SELECT id, name, price FROM products ORDER BY id LIMIT 5;'</code></pre></div>
+        <div class="table-wrap"><table><thead><tr><th scope="col">Что видно</th><th scope="col">Где искать</th></tr></thead><tbody>
+          <tr><td><code>200</code> + JSON</td><td>Запрос дошёл до обработчика. В <code>/health</code> обработчик дополнительно выполняет <code>SELECT 1</code> в БД.</td></tr>
+          <tr><td><code>401</code> или <code>403</code></td><td>Проверь токен и роль. <code>401</code> обычно означает отсутствие или ошибку аутентификации. <code>403</code> — недостаточные права.</td></tr>
+          <tr><td><code>422</code> + список полей</td><td>API получил запрос, но схема не приняла данные. Посмотри <code>detail</code> в JSON и <code>Payload</code> в браузере.</td></tr>
+          <tr><td><code>409</code> при оформлении</td><td>Могли измениться цена, остаток или доступность интервала. Прочитай причину в теле ответа.</td></tr>
+          <tr><td><code>502</code></td><td>Если Nginx вернул собственную страницу, проверь связь прокси с API. JSON от FastAPI при оплате или передаче курьеру может означать сбой уже во внешней интеграции.</td></tr>
+        </tbody></table></div>
+      </section>
+
+      <section class="section" id="defense" aria-labelledby="defense-title">
+        <h2 id="defense-title">Подготовка к защите</h2>
+        <div class="callout statement"><strong>Ответ на 30–40 секунд</strong><p>Интерфейс магазина написан на HTML, CSS и JavaScript. Браузер загружает страницу и отправляет запросы через <code>fetch</code> на тот же адрес. Nginx принимает их и передаёт Uvicorn. FastAPI выбирает обработчик, проверяет пользователя и данные, а через пул Psycopg выполняет SQL в PostgreSQL. При оформлении одной транзакцией создаются заказ и резервы. Uvicorn взаимодействует с FastAPI по ASGI. CGI в этой реализации не используется.</p></div>
+        <p class="small">Попробуй ответить вслух и только потом раскрывай пункт.</p>
+        <div class="flashcards">
+          <details class="answer"><summary>Почему в браузере порт 8013, а в Docker есть ещё 80, 8000 и 5432?</summary><p><code>8013</code> — внешний порт компьютера. Он направлен в Nginx на <code>80</code>. Nginx соединяется с Uvicorn на <code>8000</code>, а приложение соединяется с PostgreSQL на <code>5432</code>.</p></details>
+          <details class="answer"><summary>Что делает GET и что делает POST на примере магазина?</summary><p><code>GET /api/catalog/products</code> запрашивает текущие данные каталога. <code>POST /api/checkout</code> просит создать заказ из переданных данных. Повтор последней операции безопасен для одного и того же ключа оформления в рамках одной корзины.</p></details>
+          <details class="answer"><summary>Почему JavaScript не нужен пароль БД?</summary><p>Браузер обращается к API, а API принимает решение о доступе и обращается к PostgreSQL по своему серверному соединению. Для браузера достаточно JWT или токена гостевой корзины.</p></details>
+          <details class="answer"><summary>Зачем пул соединений, если адрес базы один?</summary><p>Открытие соединения требует работы клиента и сервера. Пул хранит готовые соединения, выдаёт их на время выполнения запроса и ограничивает число одновременно используемых подключений.</p></details>
+          <details class="answer"><summary>Что будет, если двое одновременно закажут последний букет?</summary><p>Проверка доступности и запись резерва выполняются под транзакционной блокировкой. Второе оформление продолжится после первого, увидит изменённый остаток и получит конфликт, если товара уже недостаточно.</p></details>
+          <details class="answer"><summary>Могут ли Nginx и Uvicorn одновременно быть веб-серверами?</summary><p>Да. В этой схеме Nginx принимает внешние HTTP-запросы, а Uvicorn слушает внутренний порт и передаёт запрос приложению FastAPI через ASGI.</p></details>
+          <details class="answer"><summary>Если методичка требует CGI, что говорить о своей реализации?</summary><p>Сказать точно, что методичка описывает C/C++ CGI, а текущий проект реализует серверную часть на Python и FastAPI. Показать запуск Uvicorn и директиву <code>proxy_pass</code>, затем объяснить, чем ASGI отличается от классического CGI.</p></details>
+        </div>
+      </section>
+
+      <section class="section" id="files" aria-labelledby="files-title">
+        <h2 id="files-title">Где читать код</h2>
+        <div class="table-wrap"><table><thead><tr><th scope="col">Файл в репозитории</th><th scope="col">Что смотреть</th></tr></thead><tbody>
+          <tr><td><code>compose.yaml</code></td><td>Сервисы, порты, переменные и порядок запуска</td></tr>
+          <tr><td><code>deploy/nginx/default.conf</code></td><td>Вход Nginx, <code>proxy_pass</code>, DNS и gzip</td></tr>
+          <tr><td><code>Dockerfile</code>, <code>app/main.py</code></td><td>Старт Uvicorn, пул, маршруты HTML и статических файлов</td></tr>
+          <tr><td><code>app/web/assets/core.js</code>, <code>store.js</code>, <code>orders.js</code></td><td>Обёртка над <code>fetch</code>, каталог и форма заказа</td></tr>
+          <tr><td><code>app/db.py</code>, <code>app/migrate.py</code>, <code>db/migrations/</code></td><td>Соединение с PostgreSQL и схема данных</td></tr>
+          <tr><td><code>app/routes/orders.py</code>, <code>app/orders.py</code></td><td>Контракт HTTP и логика бронирования</td></tr>
+        </tbody></table></div>
+        <p class="source-note">Формулировка задания по CGI сверена с разделом «Коллективное выполнение лабораторной работы» методических указаний ЛР3.</p>
+      </section>
+    </main>
+  </div>
+  <footer class="wrap foot"><a href="#top">К началу страницы ↑</a></footer>
+  <script>
+    const scenarioButtons = [...document.querySelectorAll('[data-scenario]')];
+    const scenarioPanels = [...document.querySelectorAll('[data-panel]')];
+    function selectScenario(name) {
+      for (const button of scenarioButtons) button.setAttribute('aria-pressed', String(button.dataset.scenario === name));
+      for (const panel of scenarioPanels) panel.hidden = panel.dataset.panel !== name;
+    }
+    for (const button of scenarioButtons) button.addEventListener('click', () => selectScenario(button.dataset.scenario));
+    selectScenario('read');
+
+    if (navigator.clipboard?.writeText) {
+      for (const sample of document.querySelectorAll('.code-sample')) {
+        const button = document.createElement('button');
+        button.type = 'button';
+        button.textContent = 'Копировать';
+        let reset;
+        button.addEventListener('click', async () => {
+          try {
+            await navigator.clipboard.writeText(sample.querySelector('pre').textContent);
+            button.textContent = 'Скопировано';
+          } catch {
+            button.textContent = 'Выдели и скопируй вручную';
+          }
+          clearTimeout(reset);
+          reset = setTimeout(() => { button.textContent = 'Копировать'; }, 2000);
+        });
+        sample.querySelector('.code-head').append(button);
+      }
+    }
+
+    let closedAnswers = [];
+    window.addEventListener('beforeprint', () => {
+      closedAnswers = [...document.querySelectorAll('details:not([open])')];
+      for (const answer of closedAnswers) answer.open = true;
+    });
+    window.addEventListener('afterprint', () => {
+      for (const answer of closedAnswers) answer.open = false;
+      closedAnswers = [];
+    });
+  </script>
+</body>
+</html>
